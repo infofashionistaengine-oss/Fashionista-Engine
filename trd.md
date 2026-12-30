@@ -20,7 +20,7 @@ Production domains: `yoursite.com` (frontend) and `api.yoursite.com` (backend, b
 
 | Layer | Choice |
 |---|---|
-| Frontend | Next.js (App Router), Tailwind CSS, JavaScript |
+| Frontend | Next.js (App Router), Tailwind CSS, TypeScript |
 | Backend | Node.js (current LTS), Express, ES modules |
 | Database | PostgreSQL (Neon or Supabase) |
 | ORM | Prisma 6 |
