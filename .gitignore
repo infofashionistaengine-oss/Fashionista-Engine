@@ -1,6 +1,17 @@
-node_modules
-.next
-out
+# Dependencies and build output
+node_modules/
+.next/
+out/
+coverage/
 *.tsbuildinfo
 next-env.d.ts
-.env*
+
+# Secrets: only the .env.example templates are committed
+.env
+.env.*
+!.env.example
+
+# Logs and OS files
+*.log
+.DS_Store
+Thumbs.db
