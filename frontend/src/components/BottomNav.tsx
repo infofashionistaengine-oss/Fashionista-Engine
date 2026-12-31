@@ -1,24 +1,29 @@
 "use client";
-import { Heart, House, Search, Shirt, UserRound } from "lucide-react";
+import { Heart, House, LayoutGrid, Shirt, UserRound } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useStore } from "@/lib/store";
+
+const items = [
+  { label: "Home", href: "/", icon: House },
+  { label: "Shop", href: "/shop", icon: LayoutGrid },
+  { label: "Design", href: "/customize", icon: Shirt },
+  { label: "Wishlist", href: "/wishlist", icon: Heart },
+  { label: "Account", href: "/account", icon: UserRound },
+];
 
 export function BottomNav() {
   const pathname = usePathname();
-  const { wishlist } = useStore();
-  const item = "relative flex min-h-14 flex-1 flex-col items-center justify-center gap-1 rounded-full text-xs font-medium";
-  const on = (href: string) => (pathname === href ? "bg-white font-bold" : "");
-
   return (
-    <nav aria-label="Quick links" className="fixed inset-x-3 bottom-[max(12px,env(safe-area-inset-bottom))] z-40 flex rounded-full bg-[#e9eef5]/95 p-1.5 shadow-lift backdrop-blur md:hidden">
-      <Link href="/" className={`${item} ${on("/")}`} aria-current={pathname === "/" ? "page" : undefined}><House className="size-5" />Home</Link>
-      <Link href="/wishlist" className={`${item} ${on("/wishlist")}`}>
-        <Heart className={`size-5 ${wishlist.length ? "fill-gold" : ""}`} />Wishlist
-      </Link>
-      <Link href="/#studio" className={item}><span className="slant grid h-7 w-12 place-items-center"><Shirt className="size-5" /></span>Design</Link>
-      <button type="button" className={item} onClick={() => { window.scrollTo({ top: 0 }); document.getElementById("mobile-search")?.focus({ preventScroll: true }); }}><Search className="size-5" />Search</button>
-      <Link href="/account" className={`${item} ${on("/account")}`}><UserRound className="size-5" />Profile</Link>
+    <nav aria-label="Quick links" className="no-print fixed inset-x-0 bottom-0 z-40 flex border-t border-line bg-black pb-[env(safe-area-inset-bottom)] lg:hidden">
+      {items.map(({ label, href, icon: Icon }) => {
+        const on = href === "/" ? pathname === "/" : pathname.startsWith(href);
+        return (
+          <Link key={href} href={href} aria-current={on ? "page" : undefined} className={`relative flex min-h-15 flex-1 flex-col items-center justify-center gap-1 text-xs font-medium transition-colors duration-200 active:[&_svg]:scale-85 ${on ? "text-flame" : "text-fg"}`}>
+            <span aria-hidden className={`absolute inset-x-5 top-0 h-0.5 bg-red transition-transform duration-300 ease-out-soft ${on ? "" : "scale-x-0"}`} />
+            <Icon className={`size-[22px] transition-transform duration-300 ease-out-soft ${on ? "-translate-y-0.5" : ""}`} strokeWidth={1.6} />{label}
+          </Link>
+        );
+      })}
     </nav>
   );
 }

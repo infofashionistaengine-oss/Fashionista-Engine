@@ -1,5 +1,6 @@
 import { app } from "./app.js";
 import { env } from "./config/env.js";
+import { monitor } from "./config/monitor.js";
 import { prisma } from "./config/prisma.js";
 import { redis } from "./config/redis.js";
 
@@ -31,7 +32,7 @@ function stop() {
   stopping = true;
   setTimeout(() => process.exit(1), 10_000).unref();
   server.close(async () => {
-    await Promise.allSettled([prisma.$disconnect(), redis.quit()]);
+    await Promise.allSettled([prisma.$disconnect(), redis.quit(), monitor.close()]);
     process.exit(0);
   });
 }

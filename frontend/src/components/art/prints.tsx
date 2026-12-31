@@ -1,26 +1,68 @@
 /** Original print artwork. Every print is drawn in a 400 x 400 box. */
-export type PrintProps = { ink: string; accent: string; text?: string; number?: string };
+export type PrintProps = { ink: string; accent: string; text?: string; number?: string; face?: PrintFace };
 
-const DISPLAY = { fontFamily: "var(--font-montserrat)", fontWeight: 900, fontStyle: "italic" } as const;
+/** Lettering the customer can choose in the design studio */
+export const FACES = {
+  bold: { fontFamily: "var(--font-montserrat)", fontWeight: 900, fontStyle: "italic" },
+  tall: { fontFamily: "var(--font-anton)", textTransform: "uppercase" },
+  serif: { fontFamily: "var(--font-serif-face)", fontWeight: 600 },
+  script: { fontFamily: "var(--font-shrikhand)" },
+  mono: { fontFamily: "var(--font-mono-print)", fontWeight: 700 },
+} as const;
+export type PrintFace = keyof typeof FACES;
+
+const DISPLAY = FACES.bold;
 const TALL = { fontFamily: "var(--font-anton)" } as const;
 const SWASH = { fontFamily: "var(--font-shrikhand)" } as const;
 const HINDI = { fontFamily: "var(--font-rozha)" } as const;
 const MONO = { fontFamily: "var(--font-mono-print)", fontWeight: 700 } as const;
 const mid = { textAnchor: "middle" } as const;
 
-/** The three bars of the logo's F, traced as vectors. */
-export function FBars({ ink, accent }: { ink: string; accent: string }) {
+/** The F of the logo, traced as vectors: two blades and two bars. */
+export function FMark({ ink, accent }: { ink: string; accent: string }) {
   return (
-    <>
-      <path fill={ink} d="M270 290C280 215 300 172 365 166L474 160L447 211L368 214C320 220 290 255 270 290Z" />
-      <path fill={accent} d="M255 357C268 290 300 250 355 247L430 242L405 289L350 293C305 297 275 320 255 357Z" />
-      <path fill={ink} d="M238 409L262 352C280 325 310 315 337 312L313 378C285 385 262 395 238 409Z" />
-    </>
+    <g transform="translate(24 -2) scale(.36)">
+      <path fill={accent} d="M48 75H272C345 190 395 330 410 478L300 378C255 340 215 312 175 290L190 283C150 200 100 130 48 75Z" />
+      <path fill={accent} d="M37 212C90 228 140 255 178 292L300 378C325 560 300 760 85 1098C150 900 180 740 170 600C160 440 110 310 37 212Z" />
+      <path fill={ink} d="M328 74L958 36L875 199L398 222ZM428 305L818 287L738 424L454 434Z" />
+    </g>
   );
 }
 
 const PRINTS = {
-  logo: (p) => <g transform="translate(-380 -230) scale(1.6)"><FBars {...p} /></g>,
+  logo: (p) => <FMark {...p} />,
+  fmark: (p) => <FMark {...p} />,
+
+  peaks: ({ ink, accent }) => (
+    <g fill="none" stroke={ink} strokeWidth="5" strokeLinejoin="round" strokeLinecap="round">
+      <circle cx="232" cy="126" r="62" fill={accent} stroke="none" />
+      <path d="M14 268L74 206L96 224L150 150L186 196L206 178L262 246L296 204L386 268" />
+      <path d="M150 150L140 196L160 214L148 246M186 196L196 226M74 206L70 236L84 250M296 204L290 232L306 250M262 246L250 262" strokeWidth="3.5" />
+      <path d="M36 296H300M70 316H350M128 336H262" strokeWidth="3.5" />
+    </g>
+  ),
+
+  bloom: ({ ink, accent }) => (
+    <g>
+      <g fill="none" stroke={ink} strokeWidth="6" strokeLinecap="round">
+        <path d="M206 396C210 320 208 240 200 130M206 330C170 280 140 250 116 214M208 300C240 260 262 226 286 196" />
+      </g>
+      <path fill={ink} d="M206 356C170 352 142 330 134 300C172 300 198 322 206 356ZM208 338C238 332 264 312 270 282C236 284 212 306 208 338ZM202 250C178 244 162 226 160 204C186 208 202 226 202 250Z" />
+      {[[200, 96, 1], [106, 190, 0.82], [296, 172, 0.86]].map(([x, y, k]) => (
+        <g key={x} transform={`translate(${x} ${y}) scale(${k})`}>
+          {Array.from({ length: 9 }, (_, i) => <path key={i} transform={`rotate(${i * 40})`} d="M0 0C-22 -22 -20 -54 0 -68C20 -54 22 -22 0 0Z" fill={accent} stroke={ink} strokeOpacity=".28" strokeWidth="2.5" />)}
+          <circle r="13" fill={ink} />
+        </g>
+      ))}
+    </g>
+  ),
+
+  heart: ({ accent }) => (
+    <g fill="none" stroke={accent} strokeLinecap="round" strokeLinejoin="round">
+      <path strokeWidth="13" d="M206 352C120 268 62 214 66 146C70 90 136 66 178 108C190 120 198 134 202 150C208 118 236 82 282 88C338 96 350 162 318 216C290 262 246 306 196 360" />
+      <path strokeWidth="5" d="M214 334C140 262 86 210 88 152" opacity=".7" />
+    </g>
+  ),
 
   pakka: ({ ink, accent }) => (
     <g {...mid} style={DISPLAY}>
@@ -191,13 +233,14 @@ const PRINTS = {
     </g>
   ),
 
-  text: ({ ink, accent, text = "" }) => {
+  text: ({ ink, accent, text = "", face = "bold" }) => {
     const words = text.trim().split(/\s+/).filter(Boolean);
-    const lines = words.length > 3 ? [words.slice(0, 2).join(" "), words.slice(2).join(" ")] : words;
-    const size = lines.length > 2 ? 104 : 128;
+    // Up to three words get a line each. More are packed into lines of about 11 letters.
+    const lines = words.length < 4 ? words : words.reduce<string[]>((all, w) => (all.length && `${all.at(-1)} ${w}`.length < 12 ? [...all.slice(0, -1), `${all.at(-1)} ${w}`] : [...all, w]), []);
+    const size = lines.length < 3 ? 128 : lines.length === 3 ? 104 : 330 / lines.length;
     const top = 200 - ((lines.length - 1) * size * 0.92) / 2 + size * 0.34;
     return (
-      <g {...mid} style={DISPLAY}>
+      <g {...mid} style={FACES[face]}>
         {lines.map((line, i) => (
           <text key={i} x="200" y={top + i * size * 0.92} fontSize={Math.min(size, 560 / Math.max(line.length, 1))} fill={i % 2 ? accent : ink}>{line}</text>
         ))}

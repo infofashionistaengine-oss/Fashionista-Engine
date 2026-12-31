@@ -1,88 +1,152 @@
 @import "tailwindcss";
 
 @theme {
-  /* Brand: sampled from the Fashionista Engine logo */
-  --color-ink: #00142d;
-  --color-ink-2: #0a2547;
-  --color-gold: #fdb000;
-  --color-gold-soft: #ffe3a1;
-  --color-mist: #f3f5f8;
-  --color-line: #d9e0e9;
-  --color-steel: #4a5a71;
+  /* From the logo: black, the F's red, and the turbine's silver */
+  --color-bg: #060607;
+  --color-panel: #0f0f11;
+  --color-panel-2: #1a1a1d;
+  --color-line: #2b2b30;
+  /* Form borders: 3:1 against the panels */
+  --color-edge: #74747c;
+  --color-fg: #f4f2ef;
+  --color-dim: #b4b1ad;
+  --color-red: #d30a16;
+  --color-red-deep: #8f050d;
+  /* The same red, lifted so small text passes 4.5:1 on black */
+  --color-flame: #ff4148;
+  --color-ok: #4cd08f;
+  --color-warn: #f6b64a;
 
-  --font-sans: var(--font-figtree), system-ui, sans-serif;
-  --font-display: var(--font-montserrat), var(--font-figtree), sans-serif;
+  --font-sans: var(--font-barlow), system-ui, sans-serif;
+  --font-label: var(--font-barlow-condensed), var(--font-barlow), sans-serif;
+  --font-tall: var(--font-tall-face), "Arial Narrow", sans-serif;
+  --font-poster: var(--font-poster-face), var(--font-tall-face), "Arial Narrow", sans-serif;
+  --font-serif: var(--font-serif-face), Georgia, serif;
 
-  --shadow-card: 0 3px 8px rgb(0 20 45 / 0.12);
-  --shadow-lift: 0 10px 30px rgb(0 20 45 / 0.16);
-
+  --shadow-lift: 0 18px 50px rgb(0 0 0 / 0.7);
   --ease-out-soft: cubic-bezier(0.22, 0.7, 0.25, 1);
 }
 
 @layer base {
-  /* On the targets, not on html: scroll-padding makes the page jump while typing in the sticky search */
-  [id] { scroll-margin-top: 116px; }
-  body { @apply bg-white font-sans text-ink antialiased; overflow-x: clip; }
-  button, summary, label[for] { cursor: pointer; }
-  :focus-visible { outline: 3px solid var(--color-gold); outline-offset: 2px; box-shadow: 0 0 0 2px var(--color-ink); }
-  ::selection { background: var(--color-gold); color: var(--color-ink); }
-  dialog { margin: auto; }
-  dialog::backdrop { background: rgb(0 20 45 / 0.62); }
+  :root { color-scheme: dark; interpolate-size: allow-keywords; }
+  [id] { scroll-margin-top: 88px; }
+  body { @apply bg-bg font-sans text-fg antialiased; overflow-x: clip; }
+  button, summary, label[for], select { cursor: pointer; }
+  button:disabled, select:disabled { cursor: default; }
+  :focus-visible { outline: 2px solid #fff; outline-offset: 3px; box-shadow: 0 0 0 3px var(--color-red); }
+  ::selection { background: var(--color-red); color: #fff; }
+  dialog { margin: auto; color: inherit; }
+  dialog::backdrop { background: rgb(0 0 0 / 0.78); }
 }
 
 @layer components {
-  .wrap { @apply mx-auto w-full max-w-[1425px] px-4 md:px-11; }
+  .wrap { @apply mx-auto w-full max-w-[1680px] px-5 md:px-9 xl:px-14; }
 
-  /* The slant of the logo's "F" bars is the one shape used for every action. */
-  .slant, .btn { position: relative; isolation: isolate; }
-  .slant::before, .btn::before {
-    content: ""; position: absolute; inset: 0; z-index: -1; border-radius: 3px;
-    background: var(--slant-bg, var(--color-gold)); border: 1px solid var(--slant-line, transparent);
-    transform: skewX(-12deg); transition: background-color 0.18s, border-color 0.18s;
+  /* Type */
+  .tall { @apply font-tall uppercase leading-[0.98]; }
+  .poster { @apply font-poster uppercase leading-[0.9]; font-stretch: 82%; }
+  .label { @apply font-label font-semibold uppercase tracking-wide; }
+  .eyebrow { @apply font-label text-sm font-semibold uppercase tracking-[0.28em] text-flame; }
+  .link { @apply underline decoration-red decoration-2 underline-offset-4 hover:decoration-fg; }
+
+  /* The button's cut corner follows the bars of the logo's F. The shape sits behind the text, so the focus ring is not cut. */
+  .btn { @apply relative isolate inline-flex min-h-12 items-center justify-center gap-3 pl-6 pr-9 font-label text-[17px] font-semibold uppercase tracking-wide text-white; }
+  .btn::before {
+    content: ""; position: absolute; inset: 0; z-index: -1; border-radius: 3px 3px 0 3px;
+    background: linear-gradient(100deg, var(--color-red-deep), var(--color-red) 45%, #f0303a 72%, var(--color-red)) 0 0 / 210% 100%; clip-path: polygon(0 0, 100% 0, calc(100% - 13px) 100%, 0 100%);
+    transition: background-position 0.45s var(--ease-out-soft), filter 0.2s;
   }
-  .btn { @apply inline-flex min-h-11 items-center justify-center gap-2 px-7 font-display text-sm font-bold text-ink; }
-  .btn:hover { --slant-bg: #ffc53d; }
-  .btn-ink { --slant-bg: var(--color-ink); @apply text-white; }
-  .btn-ink:hover { --slant-bg: var(--color-ink-2); }
+  .btn:hover:not(:disabled)::before { background-position: 100% 0; filter: brightness(1.1); }
+  .btn, .btn-line, .icon-btn { transition: color 0.15s, background-color 0.15s, border-color 0.15s, scale 0.18s var(--ease-out-soft); }
+  .btn:active, .btn-line:active { scale: 0.97; }
+  .icon-btn:active { scale: 0.88; }
+  .btn-line { @apply inline-flex min-h-12 items-center justify-center gap-3 rounded-[4px] border border-fg/70 px-6 font-label text-[17px] font-semibold uppercase tracking-wide text-fg hover:border-red hover:bg-red hover:text-white; }
+  .btn-small { @apply min-h-11 text-[15px]; padding-inline: 1rem 1.6rem; }
+  .btn-line.btn-small { padding-inline: 1rem; }
+  .btn:disabled, .btn-line:disabled { @apply pointer-events-none opacity-50; }
+  .btn svg, .btn-line svg { @apply size-[18px] shrink-0 transition-transform; }
+  .btn:hover .lucide-arrow-right, .btn-line:hover .lucide-arrow-right, .group:hover .lucide-arrow-right { transform: translateX(4px); }
 
-  .shop-link { @apply inline-block font-display text-base font-bold; background: linear-gradient(var(--color-gold), var(--color-gold)) 0 100% / 34% 3px no-repeat; padding-bottom: 5px; transition: background-size 0.3s var(--ease-out-soft); }
-  .shop-link:hover, .group:hover .shop-link { background-size: 100% 3px; }
+  .icon-btn { @apply relative grid size-11 shrink-0 place-items-center rounded-[4px] text-fg hover:text-flame disabled:opacity-40; }
 
-  .round-btn { @apply grid size-10 place-items-center rounded-full bg-white text-ink shadow-card transition-colors hover:bg-gold; }
+  /* Forms */
+  .field { @apply h-12 w-full rounded-[4px] border border-edge bg-bg px-3.5 text-base text-fg transition-colors placeholder:text-dim/80 hover:border-fg/70 focus:border-fg; }
+  textarea.field { @apply h-auto min-h-28 py-3; }
+  .field[aria-invalid="true"] { @apply border-2 border-flame; }
+  .check { @apply size-5 shrink-0 accent-red; }
+
+  .panel { @apply rounded-[4px] border border-line bg-panel; }
+
+  /* Tables in the panels */
+  .table { @apply w-full border-collapse text-left text-[15px]; }
+  .table th { @apply whitespace-nowrap border-b border-line px-4 py-3 font-label text-sm font-semibold uppercase tracking-wider text-dim; }
+  .table td { @apply border-b border-line px-4 py-3 align-middle; }
+  .table tr:last-child td { @apply border-b-0; }
+
+  /* Long reading pages */
+  .prose { @apply max-w-[70ch] text-[17px] leading-relaxed text-fg/90; }
+  .prose h2 { @apply mt-10 mb-3 font-serif text-2xl text-fg first:mt-0; }
+  .prose p, .prose ul, .prose ol { @apply mb-4; }
+  .prose ul { @apply list-disc pl-5; }
+  .prose ol { @apply list-decimal pl-5; }
+  .prose li { @apply mb-1.5 marker:text-flame; }
 
   .rail { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
   .rail::-webkit-scrollbar { display: none; }
   .rail > * { flex: none; scroll-snap-align: start; }
+
+  /* A line through a sold-out size or colour, from corner to corner */
+  .struck { background-image: linear-gradient(to bottom right, transparent calc(50% - 1px), var(--color-edge) calc(50% - 1px) calc(50% + 1px), transparent calc(50% + 1px)); }
+
+  /* Studio wall behind the drawn tees */
+  .wall { background: radial-gradient(90% 70% at 62% 22%, #85827e 0, #56544f 34%, #2b2a2a 72%, #1b1b1c 100%); }
+  /* Brings the sample photos into the black-and-white look of the campaign */
+  .mono { filter: grayscale(1) contrast(1.16) brightness(0.86); }
 }
 
-/* Hero: the photo is cut along the slant of the logo's F, with a thin stripe on the cut.
-   Phones cut along the bottom and keep 290px for the copy; wider screens cut down the side. */
-.hero-cut { position: absolute; inset: 0 0 auto; height: calc(100% - 290px); overflow: hidden; clip-path: polygon(0 0, 100% 0, 100% 90%, 0 100%); }
-.hero-stripe { height: calc(100% - 282px); }
-@media (min-width: 768px) {
-  .hero-cut { inset: 0 auto 0 0; width: 64%; height: auto; clip-path: polygon(0 0, 100% 0, 86% 100%, 0 100%); }
-  .hero-cut.is-flip { inset: 0 0 0 auto; clip-path: polygon(14% 0, 100% 0, 100% 100%, 0 100%); }
-  .hero-stripe { width: calc(64% + 14px); }
+/* Movement. Short, and never the only sign that something happened. */
+@keyframes pop { from { opacity: 0; transform: translateY(10px); } }
+@keyframes leave { to { opacity: 0; transform: translateY(8px); } }
+@keyframes settle { from { transform: scale(1.05); } }
+@keyframes fade { from { opacity: 0; } }
+@keyframes rise { from { opacity: 0; transform: translateY(26px); } }
+@keyframes slide { from { transform: translateX(-100%); } }
+@keyframes stamp { from { opacity: 0; transform: scale(1.5) rotate(-14deg); } }
+@keyframes beat { 30% { transform: scale(1.45); } 60% { transform: scale(0.88); } }
+@keyframes draw { from { stroke-dashoffset: 24; } }
+@keyframes nudge { 25% { transform: translateX(-5px); } 60% { transform: translateX(4px); } }
+@keyframes grow-x { from { transform: scaleX(0); } }
+@keyframes grow-y { from { transform: scaleY(0); } }
+dialog[open], .menu:popover-open, .animate-pop { animation: pop 0.24s var(--ease-out-soft); }
+dialog.drawer[open] { animation: slide 0.3s var(--ease-out-soft); }
+dialog[open]::backdrop { animation: fade 0.24s; }
+.animate-settle { animation: settle 1.2s var(--ease-out-soft); }
+.animate-fade { animation: fade 0.35s; }
+.animate-rise { animation: rise 0.55s var(--ease-out-soft) backwards; }
+.animate-stamp { animation: stamp 0.35s var(--ease-out-soft); }
+.animate-beat { animation: beat 0.42s var(--ease-out-soft); }
+.animate-draw { stroke-dasharray: 24; animation: draw 0.4s 0.12s var(--ease-out-soft) backwards; }
+[role="alert"]:not(:empty) { animation: pop 0.24s var(--ease-out-soft); }
+.field[aria-invalid="true"] { animation: nudge 0.28s ease-out; }
+.animate-grow-x { transform-origin: left; animation: grow-x 0.7s var(--ease-out-soft) backwards; }
+.animate-grow-y { transform-origin: bottom; animation: grow-y 0.7s var(--ease-out-soft) backwards; }
+
+/* Questions and tables open smoothly where the browser can do it, and at once where it cannot */
+details::details-content { block-size: 0; overflow: clip; opacity: 0; transition: block-size 0.3s var(--ease-out-soft), opacity 0.3s, content-visibility 0.3s allow-discrete; }
+details[open]::details-content { block-size: auto; opacity: 1; }
+
+/* Blocks rise in as they are scrolled to. It is tied to the scroll position, so without support they are simply there. */
+@media screen and (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .reveal, .reveal-each > * { animation: rise linear backwards; animation-timeline: view(); animation-range: entry 0% entry min(45%, 260px); }
+    .reveal-each > :nth-child(even) { animation-range: entry 6% entry min(60%, 330px); }
+  }
 }
-
-/* Photo and copy settle in when their slide becomes active.
-   Movement only, no fade, so a slide is never blank while it is being dragged. */
-.hero .copy > * { transition: transform 0.8s var(--ease-out-soft); transform: translate3d(0, 22px, 0); }
-.hero .shot { transition: transform 1.4s var(--ease-out-soft); transform: scale(1.07); }
-.hero .swiper-slide-active .shot { transform: none; }
-.hero .swiper-slide-active .copy > * { transform: none; transition-delay: calc(0.12s + var(--i, 0) * 0.07s); }
-
-/* Slide widths before Swiper starts, so nothing jumps on load */
-.looks .swiper-slide { width: 76%; }
-@media (min-width: 768px) { .looks .swiper-slide { width: 33.333%; } }
-@media (min-width: 1024px) { .looks .swiper-slide { width: 20%; } }
-
-@keyframes pop { from { opacity: 0; transform: translateY(14px) scale(0.97); } }
-@keyframes swap { from { transform: scale(0.95) rotate(-2.5deg); } }
-dialog[open] { animation: pop 0.24s var(--ease-out-soft); }
-.animate-pop { animation: pop 0.24s var(--ease-out-soft); }
-.animate-swap { animation: swap 0.45s var(--ease-out-soft); }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; transition-delay: 0s !important; }
+}
+@media print {
+  .no-print { display: none !important; }
+  body { background: #fff; }
 }

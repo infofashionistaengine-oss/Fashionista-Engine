@@ -1,100 +1,97 @@
 import type { TeeSpec } from "@/components/art/Tee";
-import { photos, type Photo } from "./photos";
+import type { PrintId } from "@/components/art/prints";
 
-export const C = {
-  white: "#f8f8f5", black: "#191a1f", navy: "#0f2c55", gold: "#fdb000", sage: "#9db19b", maroon: "#7d1628",
-  sky: "#a9c9e8", lilac: "#c6b8e0", coral: "#ef7059", sand: "#e4d0aa", forest: "#1f4d3c", heather: "#c8ccd2",
+/** Tee colours. `dark` decides whether a print is drawn in white or in black. */
+export const colours = {
+  Black: { hex: "#17171a", dark: true },
+  White: { hex: "#f3f1ed", dark: false },
+  Red: { hex: "#b90d18", dark: true },
+  Stone: { hex: "#b8b1a6", dark: false },
+  Charcoal: { hex: "#43444a", dark: true },
+  Olive: { hex: "#4b503c", dark: true },
 } as const;
-const INK = "#00142D";
-const GOLD = "#FDB000";
-const W = "#FFFFFF";
+export type Colour = keyof typeof colours;
+export const colourNames = Object.keys(colours) as Colour[];
 
-export const filters = ["All", "Men", "Women", "Kids", "Couple", "Oversized", "Polo"] as const;
-export type Filter = (typeof filters)[number];
+export const sizes = ["S", "M", "L", "XL", "XXL"] as const;
+export type Size = (typeof sizes)[number];
+export const audiences = ["Men", "Women"] as const;
+export type Audience = (typeof audiences)[number];
 
-/** SAMPLE products and prices. Swap these for the real catalogue. */
-export type Product = { id: string; name: string; line: string; price: number; tags: Exclude<Filter, "All">[]; tee: TeeSpec; badge?: "Just in" | "Best seller" };
+export type Collection = { slug: string; name: string; text: string; art: string; focus?: string };
 
-export const products: Product[] = [
-  { id: "rickshaw", name: "Horn OK Please Oversized Tee", line: "Desi Swag", price: 799, tags: ["Men", "Women", "Oversized"], badge: "Just in", tee: { shape: "oversized", color: C.white, print: "rickshaw", ink: INK, accent: GOLD } },
-  { id: "pakka", name: "Kal Se Pakka Tee", line: "Desi Swag", price: 599, tags: ["Men", "Women"], badge: "Just in", tee: { color: C.sky, print: "pakka", ink: INK, accent: GOLD } },
-  { id: "chai", name: "Cutting Chai Tee", line: "Desi Swag", price: 599, tags: ["Men", "Women"], badge: "Just in", tee: { color: C.maroon, print: "chai", ink: W, accent: GOLD } },
-  { id: "rocket", name: "Zooom Rocket Kids Tee", line: "Little Engines", price: 449, tags: ["Kids"], badge: "Just in", tee: { color: C.gold, print: "rocket", ink: INK, accent: C.coral } },
-  { id: "code", name: "While Alive Oversized Tee", line: "Code & Coffee", price: 799, tags: ["Men", "Women", "Oversized"], badge: "Just in", tee: { shape: "oversized", color: C.black, print: "code", ink: W, accent: GOLD } },
-  { id: "daisy", name: "Happy Daisy Tee", line: "Little Engines", price: 499, tags: ["Women", "Kids"], badge: "Just in", tee: { color: C.lilac, print: "daisy", ink: INK, accent: GOLD } },
-  { id: "polo-navy", name: "Tipped Collar Polo", line: "Team Kit", price: 899, tags: ["Men", "Polo"], badge: "Just in", tee: { color: C.navy, polo: true, print: "logo", ink: W, accent: GOLD } },
-  { id: "hum", name: "Hum Couple Tee", line: "Hum Tum", price: 649, tags: ["Couple", "Women"], badge: "Just in", tee: { color: C.white, print: "hum", ink: C.maroon, accent: C.coral } },
-  { id: "tum", name: "Tum Couple Tee", line: "Hum Tum", price: 649, tags: ["Couple", "Men"], badge: "Just in", tee: { color: C.maroon, print: "tum", ink: W, accent: C.coral } },
-  { id: "pahad", name: "Pahad Calling Tee", line: "Pahadi", price: 649, tags: ["Men", "Women"], tee: { color: C.sage, print: "pahad", ink: INK, accent: GOLD } },
-  { id: "orbit", name: "Out of Office Orbit Tee", line: "Pahadi", price: 649, tags: ["Men", "Kids"], tee: { color: C.navy, print: "orbit", ink: W, accent: C.coral } },
-  { id: "sunset", name: "Goa Mode Tee", line: "Pahadi", price: 649, tags: ["Men", "Women"], badge: "Best seller", tee: { color: C.white, print: "sunset", ink: INK, accent: C.coral } },
-  { id: "bindaas", name: "Bindaas Oversized Tee", line: "Desi Swag", price: 799, tags: ["Women", "Oversized"], badge: "Best seller", tee: { shape: "oversized", color: C.coral, print: "bindaas", ink: W, accent: "#FFD66B" } },
-  { id: "cassette", name: "90s Ka Baccha Tee", line: "Desi Swag", price: 599, tags: ["Men", "Women"], badge: "Best seller", tee: { color: C.sand, print: "cassette", ink: INK, accent: C.coral } },
-  { id: "gully", name: "Gully Cricket Club Tee", line: "Gully Club", price: 649, tags: ["Men", "Kids"], badge: "Best seller", tee: { color: C.forest, print: "gully", ink: W, accent: GOLD } },
-  { id: "bass", name: "Bass Line Tee", line: "Code & Coffee", price: 599, tags: ["Men", "Women"], badge: "Best seller", tee: { color: C.heather, print: "bass", ink: INK, accent: GOLD } },
-  { id: "ripple", name: "Ripple Oversized Tee", line: "Code & Coffee", price: 799, tags: ["Women", "Oversized"], badge: "Best seller", tee: { shape: "oversized", color: C.gold, print: "ripple", ink: INK, accent: W } },
-  { id: "polo-white", name: "Club Polo", line: "Team Kit", price: 899, tags: ["Women", "Polo"], tee: { color: C.white, polo: true, print: "logo", ink: INK, accent: GOLD } },
-  { id: "stripes", name: "Slant Stripe Tee", line: "Team Kit", price: 599, tags: ["Men", "Women"], tee: { color: C.black, print: "stripes", ink: W, accent: GOLD } },
+/** Prices are in paise, like in the API plan (trd.md, section 3). */
+export type Product = {
+  id: string; name: string; collection: string; audience: Audience[]; price: number; description: string;
+  colours: Colour[]; shape: "regular" | "oversized"; print?: PrintId; polo?: boolean; isNew?: boolean; isActive: boolean;
+  /** Pieces left, by "Colour/Size" */
+  stock: Record<string, number>;
+};
+
+export const rs = (rupees: number) => Math.round(rupees * 100);
+export const money = (paise: number) => `₹${(paise / 100).toLocaleString("en-IN", { minimumFractionDigits: paise % 100 ? 2 : 0, maximumFractionDigits: 2 })}`;
+export const skuOf = (product: Pick<Product, "id">, colour: string, size: string) => `${product.id}-${colour.slice(0, 3)}-${size}`.toUpperCase();
+export const totalStock = (p: Product) => Object.values(p.stock).reduce((a, b) => a + b, 0);
+export const colourStock = (p: Product, colour: Colour) => sizes.reduce((n, s) => n + (p.stock[`${colour}/${s}`] ?? 0), 0);
+/** The colour the shop shows first: the first one that can still be bought */
+export const firstColour = (p: Product) => p.colours.find((c) => colourStock(p, c)) ?? p.colours[0];
+
+/** Print colours that stay readable on a given tee */
+export function inks(colour: Colour) {
+  return { ink: colours[colour].dark ? "#ffffff" : "#141416", accent: colour === "Red" ? "#141416" : "#d6101c" };
+}
+export function teeOf(p: Pick<Product, "shape" | "print" | "polo" | "colours">, colour: Colour = p.colours[0]): TeeSpec {
+  return { shape: p.shape, color: colours[colour].hex, print: p.print, polo: p.polo, ...inks(colour) };
+}
+
+export const collections: Collection[] = [
+  { slug: "essentials", name: "Essentials", text: "Clean tees you can wear three days a week. Heavy cotton, quiet marks, no noise.", art: "/art/campaign-urban.jpg", focus: "50% 20%" },
+  { slug: "oversized", name: "Oversized", text: "Dropped shoulders, wide body, straight hem. Cut big on purpose.", art: "/art/drop-oversized.jpg", focus: "50% 20%" },
+  { slug: "graphic-lab", name: "Graphic Lab", text: "Prints drawn in-house, from red suns to roadside chai.", art: "/art/drop-graphic.jpg", focus: "50% 25%" },
+  { slug: "couple-edit", name: "Couple Edit", text: "Two tees that make sense alone and more sense together.", art: "/art/drop-couple.jpg", focus: "50% 20%" },
+  { slug: "limited-drops", name: "Limited Drops", text: "Short runs. When a size is gone, it is gone.", art: "/art/campaign-runway.jpg", focus: "50% 25%" },
 ];
 
-export const byId = (id: string) => products.find((p) => p.id === id)!;
-export const justIn = products.filter((p) => p.badge === "Just in");
-export const freshFinds = ["pahad", "stripes", "orbit", "polo-white", "daisy", "code", "rocket"].map(byId);
-export const bestSellers = products.filter((p) => p.badge === "Best seller");
+/** SAMPLE stock: a fixed pattern, with a few sold-out and nearly sold-out sizes to show those states. */
+function stockFor(id: string, cols: Colour[], few = false) {
+  const stock: Record<string, number> = {};
+  let n = [...id].reduce((a, c) => a + c.charCodeAt(0), 0);
+  for (const c of cols) for (const s of sizes) { n = (n * 31 + 7) % 97; stock[`${c}/${s}`] = few ? n % 5 : n % 11 === 0 ? 0 : 3 + (n % 28); }
+  return stock;
+}
 
-/** Square tiles under the hero */
-export const categories: { label: string; href: string; bg: string; tees: { spec: TeeSpec; x?: number; y?: number; r?: number; s?: number }[] }[] = [
-  { label: "Slogans", href: "/slogans", bg: "#cfe0f1", tees: [{ spec: byId("pakka").tee }] },
-  { label: "Oversized", href: "/oversized", bg: "#fdb000", tees: [{ spec: byId("rickshaw").tee, r: -6 }] },
-  { label: "Couple Tees", href: "/couple-tees", bg: "#f3d9d3", tees: [{ spec: byId("tum").tee, x: -21, r: -9, s: 0.8, y: -4 }, { spec: byId("hum").tee, x: 21, r: 9, s: 0.8, y: 6 }] },
-  { label: "Team Jerseys", href: "/team-jerseys", bg: "#0a2547", tees: [{ spec: { shape: "back", color: C.gold, print: "name", ink: INK, accent: W, text: "CAPTAIN", number: "10" } }] },
-  { label: "Kids", href: "/kids", bg: "#bfe0d6", tees: [{ spec: byId("rocket").tee, s: 0.92, r: 5 }] },
-  { label: "Polos", href: "/polos", bg: "#dfe4ea", tees: [{ spec: byId("polo-navy").tee }] },
-  { label: "Desi Swag", href: "/desi-swag", bg: "#7d1628", tees: [{ spec: { color: C.white, print: "bindaas", ink: C.maroon, accent: GOLD }, r: -4 }] },
-  { label: "Gifting", href: "/gifting", bg: "#e8dcc3", tees: [{ spec: byId("daisy").tee, r: 7 }] },
+type Draft = Omit<Product, "stock" | "isActive" | "price" | "shape"> & { rupees: number; shape?: Product["shape"] };
+const make = ({ rupees, shape = "regular", ...p }: Draft): Product => ({ ...p, shape, price: rs(rupees), isActive: true, stock: stockFor(p.id, p.colours, p.collection === "limited-drops") });
+const both: Audience[] = ["Men", "Women"];
+
+/** SAMPLE products and prices. The real catalogue will come from the products API (phase 3). */
+export const seedProducts: Product[] = [
+  { id: "core", name: "Core Tee", collection: "essentials", audience: both, rupees: 599, colours: ["Black", "White", "Red", "Stone"], description: "The plain one. A straight regular fit that works under a jacket or on its own." },
+  { id: "mark", name: "Small Mark Tee", collection: "essentials", audience: both, rupees: 699, colours: ["Black", "White", "Charcoal"], print: "logo", description: "Our F on the chest, small enough to miss and good enough to notice." },
+  { id: "polo", name: "Engine Polo", collection: "essentials", audience: ["Men"], rupees: 999, colours: ["Black", "White", "Red"], print: "logo", polo: true, description: "A tipped collar, three buttons and the F mark. For days that need a collar." },
+  { id: "slant", name: "Slant Stripe Tee", collection: "essentials", audience: both, rupees: 699, colours: ["Black", "Stone"], print: "stripes", description: "Three bars across the chest, cut at the same angle as our logo." },
+  { id: "heavy", name: "Heavyweight Oversized Tee", collection: "oversized", audience: both, rupees: 899, colours: ["Red", "Black", "Stone", "Olive"], shape: "oversized", isNew: true, description: "Our widest cut in thick cotton that holds its shape." },
+  { id: "big-f", name: "Big F Oversized Tee", collection: "oversized", audience: both, rupees: 999, colours: ["Black", "White", "Red"], shape: "oversized", print: "fmark", isNew: true, description: "The full F, front and centre. You will not be asked what brand it is." },
+  { id: "ripple", name: "Ripple Oversized Tee", collection: "oversized", audience: ["Women"], rupees: 949, colours: ["White", "Charcoal"], shape: "oversized", print: "ripple", description: "Rings that spread out from the middle, like a stone dropped in water." },
+  { id: "bass", name: "Bass Line Oversized Tee", collection: "oversized", audience: both, rupees: 949, colours: ["Stone", "Black"], shape: "oversized", print: "bass", description: "An equaliser caught mid-song." },
+  { id: "peaks", name: "Red Sun Peaks Tee", collection: "graphic-lab", audience: both, rupees: 799, colours: ["White", "Black", "Stone"], print: "peaks", isNew: true, description: "A thin-line mountain range with one very loud sun." },
+  { id: "bloom", name: "Red Bloom Tee", collection: "graphic-lab", audience: ["Women"], rupees: 799, colours: ["Black", "White"], print: "bloom", isNew: true, description: "Three red flowers on white stems. Looks best on black." },
+  { id: "chai", name: "Cutting Chai Tee", collection: "graphic-lab", audience: both, rupees: 799, colours: ["Black", "Red", "White"], print: "chai", description: "Half a glass, full opinion." },
+  { id: "rickshaw", name: "Horn OK Please Tee", collection: "graphic-lab", audience: both, rupees: 799, colours: ["White", "Stone"], print: "rickshaw", description: "The best typography in India is on the back of a truck. We borrowed it." },
+  { id: "cassette", name: "90s Mixtape Tee", collection: "graphic-lab", audience: both, rupees: 799, colours: ["Stone", "White"], print: "cassette", description: "For anyone who has rewound a tape with a pencil." },
+  { id: "orbit", name: "Out of Office Orbit Tee", collection: "graphic-lab", audience: both, rupees: 799, colours: ["Charcoal", "Black"], print: "orbit", description: "Currently unreachable." },
+  { id: "sunset", name: "Goa Mode Tee", collection: "graphic-lab", audience: both, rupees: 799, colours: ["White", "Olive"], print: "sunset", description: "Wear it on the flight. Wear it for the whole week after." },
+  { id: "heart", name: "Open Heart Tee", collection: "couple-edit", audience: both, rupees: 749, colours: ["White", "Black"], print: "heart", isNew: true, description: "One line, one heart. Order two sizes and you are done." },
+  { id: "hum", name: "Hum Tee", collection: "couple-edit", audience: ["Women"], rupees: 749, colours: ["White", "Red"], print: "hum", description: "Half of the Hum and Tum pair." },
+  { id: "tum", name: "Tum Tee", collection: "couple-edit", audience: ["Men"], rupees: 749, colours: ["Black", "White"], print: "tum", description: "The other half of the Hum and Tum pair." },
+  { id: "alive", name: "While Alive Oversized Tee", collection: "limited-drops", audience: both, rupees: 1199, colours: ["Black"], shape: "oversized", print: "code", isNew: true, description: "while (alive) { chai(); code(); } A short run for people who get it." },
+  { id: "bindaas", name: "Bindaas Oversized Tee", collection: "limited-drops", audience: ["Women"], rupees: 1199, colours: ["Red", "Black"], shape: "oversized", print: "bindaas", isNew: true, description: "Big swash lettering for a big mood." },
+  { id: "gully", name: "Gully Cricket Club Tee", collection: "limited-drops", audience: ["Men"], rupees: 1099, colours: ["Olive", "White"], print: "gully", description: "One tip, one hand. House rules apply." },
+].map((p) => make(p as Draft));
+
+/** Design studio */
+export const CUSTOM_PRICE = { regular: rs(799), oversized: rs(999) } as const;
+export const studioPrints: { id: PrintId; name: string }[] = [
+  { id: "fmark", name: "F mark" }, { id: "peaks", name: "Red sun" }, { id: "bloom", name: "Bloom" }, { id: "heart", name: "Heart" },
+  { id: "chai", name: "Chai" }, { id: "rickshaw", name: "Rickshaw" }, { id: "orbit", name: "Orbit" }, { id: "gully", name: "Cricket" },
 ];
-
-export const stories: { title: string; text: string; href: string; photo: Photo }[] = [
-  { title: "Straight From the Tapri", text: "Desi prints with extra shakkar", href: "/desi-swag", photo: photos.storyTapri },
-  { title: "Room to Breathe", text: "Oversized fits, dropped shoulders", href: "/oversized", photo: photos.storyOversized },
-  { title: "Tiny Trendsetters", text: "Soft tees with loud ideas", href: "/kids", photo: photos.storyKids },
-  { title: "One Crew, One Tee", text: "Names and numbers for the whole team", href: "/bulk-orders", photo: photos.storyCrew },
-];
-
-/** `items` are the products suggested in the popup; they are not the exact tee in the photo. */
-export const looks: { id: string; photo: Photo; items: string[] }[] = [
-  { id: "l1", photo: photos.look1, items: ["rickshaw", "sunset", "hum"] },
-  { id: "l2", photo: photos.look2, items: ["pahad", "bindaas", "pakka"] },
-  { id: "l3", photo: photos.look3, items: ["rickshaw", "bass", "code"] },
-  { id: "l4", photo: photos.look4, items: ["ripple", "cassette", "daisy"] },
-  { id: "l5", photo: photos.look5, items: ["stripes", "code", "orbit"] },
-  { id: "l6", photo: photos.look6, items: ["code", "bass", "polo-navy"] },
-  { id: "l7", photo: photos.look7, items: ["gully", "pahad", "polo-white"] },
-  { id: "l8", photo: photos.look8, items: ["bass", "stripes", "chai"] },
-];
-
-export const trending: { bold: string; light: string; href: string; photo: Photo }[] = [
-  { bold: "Slogan", light: "Scenes", href: "/slogans", photo: photos.trendSlogan },
-  { bold: "Oversized", light: "Everything", href: "/oversized", photo: { ...photos.heroOversized, focus: "92% 50%" } },
-  { bold: "Tiny", light: "Explorers", href: "/kids", photo: photos.trendKids },
-  { bold: "Match", light: "Day", href: "/team-jerseys", photo: photos.trendMatch },
-];
-
-export const collections: { name: string; href: string; font: string; className?: string; photo: Photo }[] = [
-  { name: "Desi Swag", href: "/desi-swag", font: "var(--font-shrikhand)", photo: photos.collectionDesi },
-  { name: "CODE & COFFEE", href: "/code-and-coffee", font: "var(--font-mono-print)", className: "text-[1.55rem]", photo: photos.collectionCode },
-  { name: "GULLY CLUB", href: "/gully-club", font: "var(--font-anton)", className: "tracking-widest", photo: photos.collectionGully },
-  { name: "Pahadi", href: "/pahadi", font: "var(--font-montserrat)", className: "font-black italic", photo: photos.collectionPahadi },
-  { name: "Little Engines", href: "/little-engines", font: "var(--font-shrikhand)", photo: photos.storyKids },
-];
-
-/** Reuses photos from the sections above until there are real customer posts. */
-export const gram: { tag: string; photo: Photo }[] = [
-  { tag: "#CollegeFest", photo: photos.storyCrew },
-  { tag: "#OfficeOuting", photo: { ...photos.heroCrew, focus: "62% 60%" } },
-  { tag: "#RoadTrip", photo: photos.collectionPahadi },
-  { tag: "#ShaadiSquad", photo: photos.heroCouple },
-  { tag: "#SundayMatch", photo: photos.trendMatch },
-];
-
-export const rupees = (n: number) => `₹${n.toLocaleString("en-IN")}`;
