@@ -94,16 +94,16 @@ export function Stock({ onlyLow }: { onlyLow: boolean }) {
       <div className="mb-4 flex flex-wrap items-center justify-between gap-x-6 gap-y-3"><Tabs label="View" value={view} onChange={setView} options={[["product", "One tee at a time"], ["all", "All together"]]} /><Check checked={low} onChange={(e) => setLow(e.target.checked)}>Only sizes with {rules.lowStock} or fewer left</Check></div>
       <div key={view} className="animate-fade">
         {view === "product" ? (
-          <TableBox label="Stock by product" head={["Product", ["Pieces", "text-right"], "Running low", "Change"]} empty="Nothing matches.">
+          <TableBox label="Stock by product" head={["Product", ["Pieces", "text-right"], "Change", "Running low"]} empty="Nothing matches.">
             {list.map((p) => {
               const n = unsaved(shop, p.id).length;
               const few = p.colours.map((c) => { const at = sizes.map((s) => [s, p.stock[`${c}/${s}`] ?? 0] as const).filter(([, x]) => x <= rules.lowStock); return { c, gone: at.length === sizes.length && at.every(([, x]) => !x), at }; }).filter((x) => x.at.length);
               return (
                 <tr key={p.id} className="transition-colors hover:bg-panel-2">
-                  <td><span className="flex min-w-52 items-center gap-3"><span className="wall w-14 shrink-0 p-1"><Tee {...teeOf(p)} /></span><span><Link href={`/admin/products/${p.id}`} className="link font-medium">{p.name}</Link>{!p.isActive && <span className="mt-1 block"><Pill tone="off">Hidden</Pill></span>}</span></span></td>
+                  <td><span className="flex min-w-28 items-center gap-3 sm:min-w-52"><span className="wall hidden w-14 shrink-0 p-1 sm:block"><Tee {...teeOf(p)} /></span><span><Link href={`/admin/products/${p.id}`} className="link font-medium">{p.name}</Link>{!p.isActive && <span className="mt-1 block"><Pill tone="off">Hidden</Pill></span>}</span></span></td>
                   <td className={`text-right tabular-nums ${totalStock(p) ? "" : "text-flame"}`}>{totalStock(p) || "Sold out"}</td>
+                  <td><EditStock product={p} button={<><PencilLine />Change</>} />{n > 0 && <span className="mt-1.5 block animate-fade whitespace-nowrap text-sm text-warn">{n} not saved</span>}</td>
                   <td className="min-w-56">{few.length ? <ul className="grid gap-1 text-[15px]">{few.map(({ c, gone, at }) => <li key={c}><span className="text-dim">{c}: </span>{gone ? <span className="text-flame">sold out</span> : at.map(([s, x], i) => <span key={s} className={x ? "text-warn" : "text-flame"}>{i > 0 && ", "}{s} {x || "sold out"}</span>)}</li>)}</ul> : <span className="text-dim">All fine</span>}</td>
-                  <td><EditStock product={p} button={<><PencilLine />Change stock</>} />{n > 0 && <span className="mt-1.5 block animate-fade whitespace-nowrap text-sm text-warn">{n} not saved</span>}</td>
                 </tr>
               );
             })}

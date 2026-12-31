@@ -35,7 +35,7 @@ export default function Home() {
         <div className="wrap flex flex-col gap-3 py-5 lg:flex-row lg:items-center lg:gap-8 lg:py-4">
           <p className="tall shrink-0 text-xl font-medium lg:text-2xl">Our <span className="lg:block">collections</span></p>
           <span aria-hidden className="hidden h-12 w-px rotate-[24deg] bg-fg/60 lg:block" />
-          <ul className="rail -mx-5 flex-1 px-5 md:-mx-9 md:px-9 lg:mx-0 lg:justify-between lg:px-0">
+          <ul className="rail -mx-5 flex-1 scroll-px-5 px-5 md:-mx-9 md:scroll-px-9 md:px-9 lg:mx-0 lg:justify-between lg:px-0">
             {collectionStrip.map((c, i) => (
               <li key={c.href} className="flex items-center">
                 {i > 0 && <span aria-hidden className="mx-3 text-fg/60 xl:mx-1 2xl:mx-3">/</span>}

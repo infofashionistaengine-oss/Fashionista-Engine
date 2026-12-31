@@ -19,7 +19,7 @@ export function AccountNav() {
       <p className="eyebrow">My account</p>
       <p className={`mt-2 break-words ${name ? "tall text-2xl font-medium" : "text-[17px]"}`}>{name || email}</p>
       <nav aria-label="Account" className="mt-5">
-        <ul className="rail -mx-5 gap-2 px-5 md:-mx-9 md:px-9 lg:mx-0 lg:grid lg:gap-0.5 lg:px-0">
+        <ul className="rail -mx-5 scroll-px-5 gap-2 px-5 md:-mx-9 md:scroll-px-9 md:px-9 lg:mx-0 lg:grid lg:gap-0.5 lg:px-0">
           {links.map(({ href, label, icon: Icon }) => {
             const on = path.startsWith(href);
             return <li key={href}><Link href={href} aria-current={on ? "page" : undefined} className={`label flex min-h-11 items-center gap-3 whitespace-nowrap rounded-[4px] px-3.5 text-[17px] transition-colors ${on ? "bg-red text-white" : "bg-panel hover:text-flame lg:bg-transparent"}`}><Icon aria-hidden className="size-[18px]" strokeWidth={1.7} />{label}</Link></li>;

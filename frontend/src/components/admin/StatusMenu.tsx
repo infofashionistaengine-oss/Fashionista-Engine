@@ -13,7 +13,7 @@ const go = (o: Order, to: OrderStatus) => setOrderStatus(o.id, to, `${o.id} is n
 
 /** What to say before a move that touches stock, money or the return window. Other moves can simply be moved back. */
 function question(o: Order, { to, kind }: Move): { title: string; text: string; yes: string } | undefined {
-  const paid = o.paymentMethod === "ONLINE" && !o.history.some((h) => h.status === "PENDING_PAYMENT");
+  const paid = o.paymentMethod === "ONLINE" && o.history.some((h) => h.status === "CONFIRMED"); // an online order is confirmed only by its payment
   if (to === "CANCELLED") return { title: `Cancel ${o.id}?`, text: `The tees go back into stock${paid ? ` and ${money(o.total)} has to be refunded to the customer` : ""}.`, yes: "Cancel order" };
   if (to === "REFUNDED") return { title: `Refund ${money(o.total)}?`, text: "In this preview only the status changes. No money moves until Razorpay is connected. A refund can’t be moved back.", yes: "Mark as refunded" };
   if (o.status === "CANCELLED") return { title: `Open ${o.id} again?`, text: `The tees are taken out of stock again. Do this only if the customer still wants them${paid ? " and the money was not sent back" : ""}.`, yes: "Open again" };

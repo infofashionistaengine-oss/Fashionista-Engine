@@ -42,7 +42,7 @@ export function ProductForm({ id }: { id?: string }) {
   });
   const [cols, setCols] = useState<Colour[]>(old?.colours ?? ["Black"]);
   const [who, setWho] = useState<Audience[]>(old?.audience ?? [...audiences]);
-  const [isNew, setIsNew] = useState(old?.isNew ?? true);
+  const [isNew, setIsNew] = useState(old ? !!old.isNew : true);
   const [isActive, setIsActive] = useState(old?.isActive ?? true);
   const [counts, setCounts] = useState<Record<string, number>>({}); // only the numbers changed here
   const [error, setError] = useState("");

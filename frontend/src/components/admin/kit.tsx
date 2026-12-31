@@ -29,7 +29,7 @@ export function SearchField({ label, value, onChange }: { label: string; value: 
 
 export function Tabs<T extends string>({ label, value, options, onChange }: { label: string; value: T; options: [value: T, text: string, count?: number][]; onChange: (v: T) => void }) {
   return (
-    <div role="group" aria-label={label} className="rail -mx-4 gap-2 px-4 md:mx-0 md:flex-wrap md:px-0">
+    <div role="group" aria-label={label} className="rail -mx-4 scroll-px-4 gap-2 px-4 md:mx-0 md:flex-wrap md:px-0">
       {options.map(([v, text, count]) => <button key={v} type="button" aria-pressed={v === value} onClick={() => onChange(v)} className={`label min-h-11 rounded-[4px] border px-3.5 transition duration-200 active:scale-95 ${v === value ? "border-red bg-red text-white" : "border-line hover:border-fg"}`}>{text}{count !== undefined && <span className={v === value ? "" : "text-dim"}> {count}</span>}</button>)}
     </div>
   );

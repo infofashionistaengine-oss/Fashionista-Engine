@@ -66,7 +66,7 @@ export function ShopGrid() {
     <section aria-labelledby="grid-title" className="wrap py-10 lg:py-14">
       <div className="reveal mb-6 flex flex-wrap items-end justify-between gap-x-10 gap-y-5">
         <div><p className="eyebrow">Shop the range</p><h2 id="grid-title" className="poster mt-2 text-6xl">Find your tee</h2></div>
-        <div role="group" aria-label="Collection" className="rail -mx-5 max-w-[100vw] gap-1 px-5 md:mx-0 md:px-0">
+        <div role="group" aria-label="Collection" className="rail -mx-5 max-w-[100vw] scroll-px-2 gap-1 px-2 md:mx-0 md:px-0">
           {tabs.map((c) => (
             <button key={c.slug} type="button" aria-pressed={tab === c.slug} onClick={() => setTab(c.slug)} className={`tall relative min-h-11 whitespace-nowrap px-3 text-lg font-light tracking-wider transition-colors after:absolute after:inset-x-3 after:bottom-1 after:h-0.5 after:origin-left after:bg-red after:transition-transform after:duration-300 ${tab === c.slug ? "text-flame" : "after:scale-x-0 hover:text-flame hover:after:scale-x-100"}`}>{c.name}</button>
           ))}
