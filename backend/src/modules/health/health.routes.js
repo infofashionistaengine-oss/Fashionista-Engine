@@ -1,5 +1,6 @@
 import { setTimeout as wait } from "node:timers/promises";
 import { Router } from "express";
+import { env } from "../../config/env.js";
 import { prisma } from "../../config/prisma.js";
 import { redis } from "../../config/redis.js";
 
@@ -27,5 +28,5 @@ healthRoutes.get("/", async (req, res) => {
     check("redis", () => redis.ping()),
   ]);
   const ok = database === "ok" && cache === "ok";
-  res.set("Cache-Control", "no-store").status(ok ? 200 : 503).json({ status: ok ? "ok" : "down", database, redis: cache });
+  res.set("Cache-Control", "no-store").status(ok ? 200 : 503).json({ status: ok ? "ok" : "down", database, redis: env.REDIS_URL ? cache : "not set" });
 });

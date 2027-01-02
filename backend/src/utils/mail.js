@@ -11,8 +11,13 @@ function htmlOf(text) {
   return `<div style="max-width:480px;margin:0 auto;font:16px/1.5 Arial,sans-serif;color:#0b0b0d"><p style="margin:0 0 24px;padding:16px 0;border-bottom:4px solid #d30815;font-size:20px;font-weight:bold">Fashionista Engine</p>${paragraphs.join("")}</div>`;
 }
 
-/** Sends one email through Brevo. The error says what Brevo answered, never the address or the text. */
+/**
+ * Sends one email through Brevo. The error says what Brevo answered, never the address or the text.
+ * Until the shop is live it may have no Brevo key. Then the email is written to the server's log, which only the shop's
+ * own team can open. Never put a code in an answer of the API instead: anyone could then sign in as an admin.
+ */
 export async function sendMail({ to, subject, text }) {
+  if (!env.BREVO_API_KEY || !env.MAIL_FROM) return console.log(`Email not sent, BREVO_API_KEY or MAIL_FROM is not set.\nTo: ${to}\n${subject}\n${text}`);
   const res = await fetch("https://api.brevo.com/v3/smtp/email", {
     method: "POST",
     headers: { "api-key": env.BREVO_API_KEY, "content-type": "application/json", accept: "application/json" },

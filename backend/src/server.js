@@ -1,5 +1,5 @@
 import { app } from "./app.js";
-import { env } from "./config/env.js";
+import { env, listed } from "./config/env.js";
 import { monitor } from "./config/monitor.js";
 import { prisma } from "./config/prisma.js";
 import { redis } from "./config/redis.js";
@@ -12,6 +12,10 @@ async function connect(name, open) {
     if (env.NODE_ENV === "development") console.error("Is Docker Desktop running? Then try: npm run db:up");
     process.exit(1);
   }
+}
+
+if (env.NODE_ENV === "production" && env.SHOP_LIVE !== "1") {
+  console.warn(`SHOP_LIVE is not 1, so this server may run without some keys. Do not open the shop to customers like this.\nTo fix first:\n${listed(env.notReady)}`);
 }
 
 await connect("PostgreSQL", () => prisma.$connect());

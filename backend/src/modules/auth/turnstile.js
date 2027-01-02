@@ -39,8 +39,12 @@ async function isHuman(token, action, secret) {
   return (await redis.set(key, "1", "EX", TOKEN_SECONDS, "NX")) === "OK";
 }
 
-/** Throws unless Cloudflare confirms a person solved the check on our own page. No answer counts as a no. */
+/**
+ * Throws unless Cloudflare confirms a person solved the check on our own page. No answer counts as a no.
+ * Without a key there is no check: env.js allows that only until the shop is live.
+ */
 export async function checkBot(token, action, secret = env.TURNSTILE_SECRET_KEY) {
+  if (!secret) return;
   const human = await isHuman(token, action, secret).catch((err) => {
     console.error("Turnstile check failed:", err.message);
     return false;

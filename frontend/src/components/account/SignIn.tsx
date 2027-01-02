@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { api, ApiError, type User } from "@/lib/api";
-import { Turnstile } from "./Turnstile";
+import { BOT_CHECK, Turnstile } from "./Turnstile";
 
 type Sent = { email: string; expiresAt: number; resendAt: number };
 
@@ -57,7 +57,7 @@ export function SignIn({ onSignedIn }: { onSignedIn: (user: User) => void }) {
     setNote("");
     // Back to the same address within a minute: the first code still works
     if (step === "email" && sent?.email === to && wait > 0) return go("code");
-    if (!token) return fail("The bot check is still running. Please try again in a moment.");
+    if (BOT_CHECK && !token) return fail("The bot check is still running. Please try again in a moment.");
     setBusy(true);
     try {
       const { expiresIn, resendIn } = await api<{ expiresIn: number; resendIn: number }>("/auth/otp/request", { method: "POST", body: { email: to, turnstileToken: token } });
@@ -103,7 +103,7 @@ export function SignIn({ onSignedIn }: { onSignedIn: (user: User) => void }) {
         <label htmlFor="sign-in-email" className="mb-1.5 mt-5 block font-medium">Email address</label>
         <input ref={input} key="email" id="sign-in-email" type="email" name="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="name@example.com" aria-invalid={error !== ""} aria-describedby="sign-in-error" className="field" />
         {message}
-        <div className="mt-5"><Turnstile key={round} onToken={setToken} /></div>
+        {BOT_CHECK && <div className="mt-5"><Turnstile key={round} onToken={setToken} /></div>}
         <button type="submit" disabled={busy} className={button}>{busy ? "Sending…" : "Email me a code"}</button>
       </form>
     );
@@ -124,7 +124,7 @@ export function SignIn({ onSignedIn }: { onSignedIn: (user: User) => void }) {
         <button type="button" onClick={sendCode} disabled={busy || wait > 0} className="min-h-11 link disabled:text-dim disabled:no-underline">{wait > 0 ? `Send a new code in ${wait}s` : "Send a new code"}</button>
         <button type="button" onClick={() => go("email")} disabled={busy} className="min-h-11 link">Use another email</button>
       </div>
-      <Turnstile key={round} quiet onToken={setToken} />
+      {BOT_CHECK && <Turnstile key={round} quiet onToken={setToken} />}
     </div>
   );
 }

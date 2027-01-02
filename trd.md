@@ -14,7 +14,7 @@ Browser → Next.js (frontend) → Express REST API (backend) → PostgreSQL
                                         └→ Shiprocket (shipping, P1)
 ```
 
-Production domains: `yoursite.com` (frontend) and `api.yoursite.com` (backend, behind the Cloudflare proxy; see section 7.4).
+Production domains: `yoursite.com` (frontend) and `api.yoursite.com` (backend, behind the Cloudflare proxy; see section 7.4). The browser calls `yoursite.com/api/v1`, and Next.js passes it on to the backend, so the session cookie also works when the two are on different domains. Count the frontend's host in `TRUST_PROXY`, and check before launch that rate limits see the customer's own address.
 
 ## 2. Stack
 
@@ -63,6 +63,7 @@ Guest carts live in browser storage and are merged into `CartItem` on sign-in.
 |---|---|---|
 | `POST /auth/otp/request` | Public | Send code |
 | `POST /auth/otp/verify` | Public | Verify, create session |
+| `POST /auth/admin/login` | Public | Admin sign-in with email and password, create session |
 | `POST /auth/logout` | User | End session |
 | `GET /auth/me` | User | Current user |
 | `GET /products`, `GET /products/:slug` | Public | Catalogue |
@@ -90,7 +91,7 @@ Error format: `{ "error": { "code": "OTP_INVALID", "message": "..." } }`
 - Same response whether or not the email already has an account
 - Session: random ID in an `HttpOnly`, `Secure`, `SameSite=Lax` cookie; session data in Redis, TTL 7 days
 - State-changing requests: check the `Origin` header
-- Admin role is set directly in the database, never through a public API
+- Admin: signs in at `/admin` with `ADMIN_EMAIL` and `ADMIN_PASSWORD` from the API server's settings (at least 12 characters, compared in constant time, one answer for a wrong email or password), or with an emailed code. Other admins are set directly in the database. No public API can create an admin or change a role
 
 ## 6. Rate limits (starting values)
 
@@ -98,6 +99,7 @@ Error format: `{ "error": { "code": "OTP_INVALID", "message": "..." } }`
 |---|---|
 | OTP request | 1 per minute and 5 per hour per email; 20 per hour per IP |
 | OTP verify | 5 attempts per code; 20 per 15 minutes per IP |
+| Admin sign-in | 10 per 15 minutes per IP |
 | Coupon apply | 10 per 10 minutes per user |
 | Order create | 10 per 10 minutes per user |
 | Review create or edit | 10 per hour per user |
@@ -113,7 +115,7 @@ Counters are kept in Redis. Exceeding a limit returns `429`. Configure Express `
 - If the token is missing, wrong, expired or already used, or Cloudflare does not answer: no code is created, **no email is sent**, and the API returns `BOT_CHECK_FAILED`
 - A token is valid for 5 minutes and for one use. Cloudflare can be slow to notice reuse, so used tokens are also remembered in Redis for 5 minutes
 - The rate limits in section 6 still apply
-- Cloudflare's public test keys are for development and tests only
+- Cloudflare's public test keys, or no keys at all, are allowed only until the shop is live (`SHOP_LIVE`, section 12)
 
 ### 7.2 Daily cap on OTP emails
 - One counter in Redis for the whole site. The cap, `OTP_DAILY_LIMIT`, stays below the Brevo daily limit and leaves room for order emails
@@ -179,4 +181,4 @@ Counters are kept in Redis. Exceeding a limit returns `429`. Configure Express `
 - Manual: full purchase in Razorpay test mode on a phone
 
 ## 12. Deployment
-Environments: development, staging, production, each with its own database and keys. Run `prisma migrate deploy` on release. Verify the sending domain in Brevo (SPF/DKIM). Check the Brevo daily email quota against expected traffic, and set `OTP_DAILY_LIMIT` below it (section 7.2). Set up the Cloudflare WAF rules (section 7.4) and send a Razorpay test webhook through them.
+Environments: development, staging, production, each with its own database and keys. Until launch the API also runs without the Redis, Brevo, Turnstile and Sentry keys, with stand-ins; `SHOP_LIVE=1` makes them all required and must be set before customers come. Run `prisma migrate deploy` on release. Verify the sending domain in Brevo (SPF/DKIM). Check the Brevo daily email quota against expected traffic, and set `OTP_DAILY_LIMIT` below it (section 7.2). Set up the Cloudflare WAF rules (section 7.4) and send a Razorpay test webhook through them.

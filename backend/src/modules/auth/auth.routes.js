@@ -7,6 +7,7 @@ import { limitPerIp, useLimit } from "../../middlewares/rateLimit.js";
 import { AppError } from "../../utils/AppError.js";
 import { sendMail } from "../../utils/mail.js";
 import { validate } from "../../utils/validate.js";
+import { checkAdminLogin } from "./adminLogin.js";
 import { reserveOtpEmail } from "./dailyCap.js";
 import { createOtp, deleteOtp, OTP_SECONDS, useOtp } from "./otp.js";
 import { clearSessionCookie, deleteSession, startSession } from "./sessions.js";
@@ -23,6 +24,7 @@ const email = z
   .pipe(z.email({ error: "Enter an email address like name@example.com." }));
 const requestBody = z.object({ email, turnstileToken: z.unknown() });
 const verifyBody = z.object({ email, code: z.string({ error: "Enter the 6-digit code." }).trim().regex(/^\d{6}$/, { error: "Enter the 6-digit code." }) });
+const adminBody = z.object({ email, password: z.string({ error: "Enter your password." }).min(1, { error: "Enter your password." }).max(200, { error: "This password is too long." }) });
 
 export const authRoutes = Router();
 
@@ -64,6 +66,16 @@ authRoutes.post("/otp/verify", limitPerIp("otp-verify", 20, 15 * MINUTE), async 
   if (!(await useOtp(email, code))) throw new AppError(400, "OTP_INVALID", "This code is wrong or has expired. Check it, or ask for a new one.");
 
   const user = await prisma.user.upsert({ where: { email }, update: {}, create: { email }, select: publicUser });
+  await startSession(req, res, user.id);
+  res.json({ user });
+});
+
+/** The email and password come from the server's settings, so nobody can create or change an admin through the API. */
+authRoutes.post("/admin/login", limitPerIp("admin-login", 10, 15 * MINUTE), async (req, res) => {
+  const { email, password } = validate(adminBody, req.body);
+  checkAdminLogin(email, password);
+
+  const user = await prisma.user.upsert({ where: { email }, update: { role: "ADMIN" }, create: { email, role: "ADMIN" }, select: publicUser });
   await startSession(req, res, user.id);
   res.json({ user });
 });

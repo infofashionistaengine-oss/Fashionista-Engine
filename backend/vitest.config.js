@@ -17,6 +17,8 @@ export default defineConfig({
       MAIL_FROM: "shop@example.com",
       ALERT_EMAIL: "owner@example.com",
       SENTRY_DSN: "",
+      ADMIN_EMAIL: "Admin@Example.com",
+      ADMIN_PASSWORD: "only-for-tests-password",
     },
     globalSetup: "./tests/globalSetup.js",
     include: ["tests/**/*.test.js"],

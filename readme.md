@@ -55,7 +55,7 @@ npm install
 cp .env.example .env.local
 ```
 
-Then fill in these four in `backend/.env`; the other values work as they are on your own computer:
+The API now starts as it is. Without a Brevo key, the sign-in code is shown in the backend's terminal instead of being emailed. To send real emails, fill in these in `backend/.env`:
 
 - `OTP_SECRET`: a random text. The file shows a command that makes one.
 - `BREVO_API_KEY`: from Brevo, under SMTP & API
@@ -66,9 +66,16 @@ Then fill in these four in `backend/.env`; the other values work as they are on 
 
 The full lists are in [backend/.env.example](backend/.env.example) and [frontend/.env.example](frontend/.env.example). Copy them to `backend/.env` and `frontend/.env.local`, and fill in the real values yourself.
 
-The API checks its variables when it starts, and stops with a list of any that are missing or wrong.
+The browser never calls the API directly. It calls `/api/v1` on the website, and `frontend/next.config.ts` passes that on to `NEXT_PUBLIC_API_URL`. This keeps the sign-in cookie on the website's own domain; browsers drop it when the API is on another one, as with Vercel and Render. `CLIENT_URL` of the API must be exactly the address in the customer's browser, or sign-in is refused: a Vercel preview address does not work.
 
-In production it also refuses to start with a Cloudflare test key, without `SENTRY_DSN`, without https in `CLIENT_URL`, or with `TRUST_PROXY` at 0.
+The API checks its variables when it starts. What it does with a missing key depends on `SHOP_LIVE`:
+
+| `SHOP_LIVE` | What happens |
+|---|---|
+| empty (now) | Only `NODE_ENV`, `DATABASE_URL` and `CLIENT_URL` are needed. Without `REDIS_URL`, sign-ins are kept in memory and end when the server restarts. Without `BREVO_API_KEY` or `MAIL_FROM`, sign-in codes are written to the server's log. Without `TURNSTILE_SECRET_KEY` there is no bot check; leave `NEXT_PUBLIC_TURNSTILE_SITE_KEY` empty too |
+| `1` | The API refuses to start until every key is there, with no Cloudflare test key, `NODE_ENV=production`, and `TRUST_PROXY` at 1 or more |
+
+**Set `SHOP_LIVE=1` on the server before the shop opens to customers.** Until then, anyone who can read the server's log can sign in with the codes in it. In production the log lists what is still missing at each start.
 
 Never commit `.env` files. Values starting with `NEXT_PUBLIC_` are visible in the browser, so put no secrets in them.
 
@@ -108,10 +115,14 @@ Only sign-in uses the API. Products, bag, orders, returns, reviews, coupons, sto
 
 With `npm run dev` both panels open without signing in. In a production build they need a signed-in customer or admin, unless `NEXT_PUBLIC_PREVIEW=1`. That check only hides pages: the API has to check the role itself on every admin route.
 
-Before launch, replace everything marked PLACEHOLDER or SAMPLE in `frontend/src/data/` (contact details, social links, delivery and return rules, size chart) and have the policy pages checked by a qualified person. Photo sources are in [frontend/PHOTO-CREDITS.md](frontend/PHOTO-CREDITS.md).
+Before launch, set `SHOP_LIVE=1` for the API, replace everything marked PLACEHOLDER or SAMPLE in `frontend/src/data/` (contact details, social links, delivery and return rules, size chart) and have the policy pages checked by a qualified person. Photo sources are in [frontend/PHOTO-CREDITS.md](frontend/PHOTO-CREDITS.md).
 
 ## Admin access
-Admins sign in at `/account` like everyone else. To make someone an admin, let them sign in once, then run `npm run db:studio` and change `role` to `ADMIN` in the `User` table. It counts from their next request.
+Set `ADMIN_EMAIL` and `ADMIN_PASSWORD` (12 characters or more) in `backend/.env`, or in the API server's settings on the host, and restart the API. Then open `/admin` and sign in with them. Never put them in the frontend's settings: everything there can be read by anyone.
+
+To add another admin, let them sign in once at `/account`, then run `npm run db:studio` and change `role` to `ADMIN` in the `User` table. It counts from their next request.
+
+To take the access away, change `role` back to `CUSTOMER`. Changing `ADMIN_PASSWORD` stops new sign-ins with the old one, but a browser that is already signed in stays so for up to 7 days.
 
 ## Build order
 1. Backend setup (done)

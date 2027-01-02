@@ -9,6 +9,10 @@ declare global {
   interface Window { turnstile?: Widget }
 }
 
+const SITE_KEY = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
+/** Off without a site key. The API then has to run without TURNSTILE_SECRET_KEY too, or it refuses every sign-in. */
+export const BOT_CHECK = Boolean(SITE_KEY);
+
 // Not next/script: when a component is replaced while the script is still loading, the new one is never told it is ready
 let loading: Promise<Widget> | undefined;
 function loadTurnstile() {
@@ -38,7 +42,7 @@ export function Turnstile({ onToken, quiet = false }: { onToken: (token: string 
     loadTurnstile().then((turnstile) => {
       if (gone || !box.current) return;
       const id = turnstile.render(box.current, {
-        sitekey: process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY,
+        sitekey: SITE_KEY,
         action: "sign-in", // the API checks this name
         theme: "dark",
         size: "flexible",

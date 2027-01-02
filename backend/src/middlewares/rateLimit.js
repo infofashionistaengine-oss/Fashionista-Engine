@@ -1,18 +1,19 @@
 import { isIPv6 } from "node:net";
-import { redis } from "../config/redis.js";
+import { increase } from "../config/memory.js";
+import { oneStep } from "../config/redis.js";
 import { AppError } from "../utils/AppError.js";
 
 // One step in Redis, so a counter can never be left without an end time
-const COUNT = `
+const countUse = oneStep(`
 local count = redis.call('INCR', KEYS[1])
 if count == 1 then redis.call('EXPIRE', KEYS[1], ARGV[1]) end
-return { count, redis.call('TTL', KEYS[1]) }`;
+return { count, redis.call('TTL', KEYS[1]) }`, increase);
 
 const inWords = (seconds) => (seconds < 60 ? `${seconds} second${seconds === 1 ? "" : "s"}` : `${Math.ceil(seconds / 60)} minute${seconds <= 60 ? "" : "s"}`);
 
 /** Counts one use, and refuses it when `who` already had `max` in this window. */
 export async function useLimit(name, who, max, windowSeconds) {
-  const [count, left] = await redis.eval(COUNT, 1, `limit:${name}:${who}`, windowSeconds);
+  const [count, left] = await countUse(`limit:${name}:${who}`, windowSeconds);
   if (count <= max) return;
   const retryAfter = Math.max(1, left);
   throw Object.assign(new AppError(429, "RATE_LIMITED", `Too many tries. Please wait ${inWords(retryAfter)}.`), { retryAfter });

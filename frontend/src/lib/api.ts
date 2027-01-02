@@ -1,4 +1,7 @@
-/** Every call to our API goes through here. The session is an HttpOnly cookie, so the page never sees it. */
+/**
+ * Every call to our API goes through here, at this website's own address: next.config.ts passes it on to the API.
+ * The session is an HttpOnly cookie, so the page never sees it.
+ */
 export type User = { id: string; email: string; name: string | null; role: "CUSTOMER" | "ADMIN" };
 
 /** `message` is written for the customer and can be shown as it is. */
@@ -12,11 +15,8 @@ export async function api<T>(path: string, { method = "GET", body }: { method?: 
   let res: Response;
   let data;
   try {
-    const base = process.env.NEXT_PUBLIC_API_URL;
-    if (!base) throw new Error("NEXT_PUBLIC_API_URL is not set, see .env.example");
-    res = await fetch(`${base}${path}`, {
+    res = await fetch(`/api/v1${path}`, {
       method,
-      credentials: "include",
       headers: body === undefined ? undefined : { "Content-Type": "application/json" },
       body: JSON.stringify(body),
       signal: AbortSignal.timeout(20_000),
